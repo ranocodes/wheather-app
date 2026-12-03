@@ -9,11 +9,22 @@ const weatherCodes = {
   2: "Partly cloudy",
   3: "Overcast",
   45: "Foggy",
-  51: "Light drizle",
-  61: "Slight rain",
-  63: "Moderate rain",
-  65: "Heavy rain",
-  80: "Rain showers",
+  48: "Depositing rime fog",
+  53: "Moderate drizzle",
+  55: "Dense drizzle",
+  56: "Freezing drizzle",
+  57: "Heavy freezing drizzle",
+  66: "Light freezing rain",
+  67: "Heavy freezing rain",
+  71: "Light snow",
+  73: "Moderate snow",
+  75: "Heavy snow",
+  77: "Snow grains",
+  80: "Slight rain showers",
+  81: "Moderate rain showers",
+  82: "Violent rain showers",
+  85: "Snow showers",
+  86: "Heavy snow showers",
   95: "Thunderstorm",
 };
 
@@ -22,7 +33,7 @@ async function fetchWeather(city) {
 
   try {
     const geoRes = await fetch(
-      `https://open-meteo.com{encodeURIComponent(city)}&count=1&language=en&format=json`,
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`,
     );
     const geoData = await geoRes.json();
 
@@ -33,12 +44,11 @@ async function fetchWeather(city) {
     const { latitude, longitude, name, country } = geoData.results[0];
 
     const weatherRes = await fetch(
-      `https://open-meteo.com{latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`,
+      `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`,
     );
     const weatherData = await weatherRes.json();
     const current = weatherData.current;
 
-    // 3. Update the UI
     document.getElementById("city-name").textContent = `${name}, ${country}`;
     document.getElementById("temp").textContent = Math.round(
       current.temperature_2m,
